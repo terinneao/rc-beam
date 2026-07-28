@@ -1,0 +1,16 @@
+{
+  "name": "rc-beam-aci318",
+  "version": "1.0.0",
+  "description": "RC beam section capacity calculator per ACI 318-19 (kg-m units), with TIS 20 / TIS 24 rebar database",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "seed": "node db/seed.js",
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

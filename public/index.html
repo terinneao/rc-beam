@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RC Beam Section Capacity — ACI 318-19</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <div>
+      <h1>RC Beam Section Capacity</h1>
+      <p>ACI 318-19 &middot; flexure, shear &amp; torsion &middot; TIS 20 / TIS 24 reinforcement</p>
+    </div>
+  </div>
+  <div class="units-badge" title="Metric-gravitational units">
+    <strong>kg &middot; m</strong>
+    <span>lengths cm &middot; stress ksc (kg/cm²) &middot; force kg &middot; moment kg·m</span>
+  </div>
+</header>
+
+<main>
+  <!-- ================= INPUT ================= -->
+  <form id="form" class="panel inputs" autocomplete="off">
+
+    <section class="card">
+      <h2>Section geometry</h2>
+      <div class="grid">
+        <label class="full">
+          <span>Section type</span>
+          <div class="seg" role="radiogroup">
+            <input type="radio" name="sectionType" id="st-rect" value="rect" checked />
+            <label for="st-rect">Rectangular</label>
+            <input type="radio" name="sectionType" id="st-t" value="T" />
+            <label for="st-t">T-section</label>
+          </div>
+        </label>
+        <label><span>b<sub>w</sub> — web width <em>cm</em></span><input name="bw" type="number" step="any" value="30" /></label>
+        <label><span>h — overall depth <em>cm</em></span><input name="h" type="number" step="any" value="60" /></label>
+        <label class="tonly"><span>b<sub>f</sub> — flange width <em>cm</em></span><input name="bf" type="number" step="any" value="90" /></label>
+        <label class="tonly"><span>h<sub>f</sub> — flange thickness <em>cm</em></span><input name="hf" type="number" step="any" value="12" /></label>
+        <label><span>Clear cover <em>cm</em></span><input name="cover" type="number" step="any" value="4" /></label>
+        <label><span>N<sub>u</sub> — axial force (+ compression) <em>kg</em></span><input name="Nu" type="number" step="any" value="0" /></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Materials</h2>
+      <div class="grid">
+        <label><span>f′<sub>c</sub> — concrete <em>ksc</em></span><input name="fc" type="number" step="any" value="240" /></label>
+        <label>
+          <span>λ — lightweight factor</span>
+          <select name="lambda">
+            <option value="1.0" selected>1.00 — normalweight</option>
+            <option value="0.85">0.85 — sand-lightweight</option>
+            <option value="0.75">0.75 — all-lightweight</option>
+          </select>
+        </label>
+        <label class="full note-row"><span class="hint">Steel grades &amp; bar sizes are read from the TIS 20 / TIS 24 database.</span></label>
+        <label>
+          <span>Main bar standard</span>
+          <select name="mainStandard" data-role="standard"></select>
+        </label>
+        <label>
+          <span>Main bar grade → f<sub>y</sub></span>
+          <select name="mainGrade" data-role="grade"></select>
+        </label>
+        <label>
+          <span>Stirrup standard</span>
+          <select name="stirStandard" data-role="standard"></select>
+        </label>
+        <label>
+          <span>Stirrup grade → f<sub>yt</sub></span>
+          <select name="stirGrade" data-role="grade"></select>
+        </label>
+        <label><span>f<sub>y</sub> — longitudinal <em>ksc</em></span><input name="fy" type="number" step="any" value="4000" readonly class="derived" /></label>
+        <label><span>f<sub>yt</sub> — transverse <em>ksc</em></span><input name="fyt" type="number" step="any" value="2400" readonly class="derived" /></label>
+        <label><span>E<sub>s</sub> <em>ksc</em></span><input name="Es" type="number" step="any" value="2040000" /></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Longitudinal reinforcement</h2>
+      <div class="grid">
+        <label><span>Tension bar size</span><select name="mainBar" data-role="bar" data-standard-from="mainStandard"></select></label>
+        <label><span>n — tension bars</span><input name="nMain" type="number" step="1" min="1" value="4" /></label>
+        <label><span>Layers</span><input name="nLayers" type="number" step="1" min="1" value="1" /></label>
+        <label><span>Clear spacing between layers <em>cm</em></span><input name="clearLayer" type="number" step="any" value="2.5" /></label>
+        <label><span>Compression bar size</span><select name="compBar" data-role="bar" data-standard-from="mainStandard" data-allow-none="1"></select></label>
+        <label><span>n′ — compression bars</span><input name="nComp" type="number" step="1" min="0" value="2" /></label>
+        <label><span>A<sub>s</sub> <em>cm²</em></span><input name="As" type="number" step="any" readonly class="derived" /></label>
+        <label><span>A′<sub>s</sub> <em>cm²</em></span><input name="Asc" type="number" step="any" readonly class="derived" /></label>
+        <label><span>d — effective depth <em>cm</em></span><input name="d" type="number" step="any" placeholder="auto" /></label>
+        <label><span>d<sub>t</sub> — to extreme layer <em>cm</em></span><input name="dt" type="number" step="any" placeholder="auto" /></label>
+        <label><span>d′ — to compression steel <em>cm</em></span><input name="dc" type="number" step="any" placeholder="auto" /></label>
+        <label class="check"><input type="checkbox" name="deductConcrete" checked /><span>Deduct 0.85f′<sub>c</sub> from compression-steel stress</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transverse &amp; torsion reinforcement</h2>
+      <div class="grid">
+        <label><span>Stirrup bar size</span><select name="stirBar" data-role="bar" data-standard-from="stirStandard"></select></label>
+        <label><span>Legs (shear)</span><input name="legs" type="number" step="1" min="2" value="2" /></label>
+        <label><span>s — spacing <em>cm</em></span><input name="s" type="number" step="any" value="15" /></label>
+        <label><span>A<sub>v</sub> — all legs <em>cm²</em></span><input name="Av" type="number" step="any" readonly class="derived" /></label>
+        <label><span>A<sub>t</sub> — one leg of closed tie <em>cm²</em></span><input name="At" type="number" step="any" readonly class="derived" /></label>
+        <label><span>A<sub>l</sub> — longitudinal torsion steel <em>cm²</em></span><input name="Al" type="number" step="any" value="8.0" /></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Factored demands <span class="opt">optional</span></h2>
+      <div class="grid">
+        <label><span>M<sub>u</sub> <em>kg·m</em></span><input name="Mu" type="number" step="any" value="18000" /></label>
+        <label><span>V<sub>u</sub> <em>kg</em></span><input name="Vu" type="number" step="any" value="12000" /></label>
+        <label><span>T<sub>u</sub> <em>kg·m</em></span><input name="Tu" type="number" step="any" value="1200" /></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="primary">Calculate</button>
+      <button type="button" id="reset" class="ghost">Reset</button>
+    </div>
+  </form>
+
+  <!-- ================= OUTPUT ================= -->
+  <div class="panel results">
+    <div id="errors" class="errors" hidden></div>
+
+    <section class="card sticky-summary">
+      <div class="summary" id="summary">
+        <div class="sum-item"><span class="k">φM<sub>n</sub></span><strong id="s-mn">—</strong><em>kg·m</em></div>
+        <div class="sum-item"><span class="k">φV<sub>n</sub></span><strong id="s-vn">—</strong><em>kg</em></div>
+        <div class="sum-item"><span class="k">φT<sub>n</sub></span><strong id="s-tn">—</strong><em>kg·m</em></div>
+      </div>
+      <div id="verdict" class="verdict" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>Section</h2>
+      <div class="figure"><svg id="section-svg" viewBox="0 0 320 300" role="img" aria-label="Beam cross-section"></svg></div>
+    </section>
+
+    <section class="card" id="card-flex">
+      <h2>Flexural capacity <span class="ref">ACI 318-19 §22.2</span></h2>
+      <div id="out-flex" class="out"></div>
+    </section>
+
+    <section class="card" id="card-shear">
+      <h2>Shear capacity <span class="ref">ACI 318-19 §22.5</span></h2>
+      <div id="out-shear" class="out"></div>
+    </section>
+
+    <section class="card" id="card-torsion">
+      <h2>Torsional capacity <span class="ref">ACI 318-19 §22.7</span></h2>
+      <div id="out-torsion" class="out"></div>
+    </section>
+
+    <section class="card" id="card-checks">
+      <h2>Code checks</h2>
+      <div id="out-checks" class="out"></div>
+    </section>
+
+    <section class="card" id="card-db">
+      <h2>Rebar database <span class="ref">TIS 20 &amp; TIS 24</span></h2>
+      <div id="out-db" class="out"></div>
+    </section>
+    <p class="warn">Neo Structural Design</p>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
